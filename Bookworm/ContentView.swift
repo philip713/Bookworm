@@ -24,12 +24,16 @@ struct ContentView: View {
                             VStack(alignment: .leading){
                                 Text(book.title)
                                     .font(.headline)
+                                    .foregroundColor(book.rating == 1 ? .red : .black)
                                 Text(book.author)
                                     .foregroundStyle(.secondary)
+                                Text(book.date.formatted())
+                                    .foregroundStyle(.tertiary)
                             }
                         }
                     }
                 }
+                .onDelete(perform: deleteBooks)
             }
                 .navigationTitle("Bookworm")
                 .navigationDestination(for: Book.self){ book in
@@ -41,10 +45,20 @@ struct ContentView: View {
                             showingAddScreen.toggle()
                         }
                     }
+                    ToolbarItem(placement: .topBarLeading){
+                        EditButton()
+                    }
                 }
                 .sheet(isPresented: $showingAddScreen){
                     AddBookView()
                 }
+        }
+    }
+    
+    func deleteBooks(at offsets: IndexSet){
+        for offset in offsets {
+            let book = books[offset]
+            modelContext.delete(book)
         }
     }
 }
